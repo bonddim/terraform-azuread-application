@@ -18,6 +18,11 @@ output "object_id" {
   value       = azuread_application_registration.this.object_id
 }
 
+output "owners" {
+  description = "Object IDs of the application owners, with groups expanded to their member users."
+  value       = local.owners
+}
+
 output "password" {
   description = "Application password value. Only available if 'generate_password' is true."
   value       = var.generate_password ? azuread_application_password.this[0].value : null
