@@ -100,7 +100,7 @@ variable "terms_of_service_url" {
 variable "owners" {
   type        = list(string)
   default     = []
-  description = "(Optional) A list of object IDs of the principals that will be granted ownership of the application."
+  description = "(Optional) A list of object IDs of users, service principals or groups that will be granted ownership of the application. A group grants ownership to its member users (not nested groups or service principals); applying again follows changes to its membership."
   nullable    = false
 }
 

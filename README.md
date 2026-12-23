@@ -23,7 +23,7 @@ Full input, output, provider, and resource documentation is available on the [Te
 ## Features
 
 - Creates a Microsoft Entra ID application registration and service principal.
-- Assigns application owners and service principal tags.
+- Assigns application owners (users, service principals, or the member users of groups) and service principal tags.
 - Configures web, SPA, and public client redirect URIs.
 - Manages identifier URIs, exposed API permission scopes, application roles, and pre-authorized clients.
 - Requests API access to other applications, including delegated scopes and application roles.
@@ -149,6 +149,12 @@ When `generate_password` is enabled, the generated secret is returned through
 the `password` output and stored in Terraform state.
 Keep state encrypted, restrict access to it, and prefer federated identity
 credentials for CI/CD workloads when possible.
+
+`owners` reads the type of each object, and the members of each group, from
+Microsoft Graph, so the identity running Terraform needs
+`Directory.Read.All` (or `GroupMember.Read.All` and `User.Read.All`) to plan.
+A group's members are read on every plan, so owners follow its membership only
+when the module is applied again.
 
 ## License
 

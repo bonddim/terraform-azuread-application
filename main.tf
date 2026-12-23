@@ -22,8 +22,27 @@ resource "azuread_application_registration" "this" {
 ################################################################################
 ### Application Owners ###
 ################################################################################
-resource "azuread_application_owner" "this" {
+# A group cannot own an application: a group in var.owners stands for its member users
+data "azuread_directory_object" "owner" {
   for_each = toset(var.owners)
+
+  object_id = each.value
+}
+
+data "azuread_group" "owner" {
+  for_each = toset([for id, object in data.azuread_directory_object.owner : id if object.type == "Group"])
+
+  object_id = each.value
+}
+
+# members can also be service principals, devices or groups: one lookup keeps the users
+data "azuread_users" "owner_group_member" {
+  object_ids     = flatten([for group in data.azuread_group.owner : group.members])
+  ignore_missing = true
+}
+
+resource "azuread_application_owner" "this" {
+  for_each = toset(local.owners)
 
   application_id  = azuread_application_registration.this.id
   owner_object_id = each.value
